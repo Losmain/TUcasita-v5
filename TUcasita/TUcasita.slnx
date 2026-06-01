@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="TUcasita.API/TUcasita.API.csproj" />
+  <Project Path="TUcasita.Application/TUcasita.Application.csproj" />
+  <Project Path="TUcasita.Domain/TUcasita.Domain.csproj" />
+  <Project Path="TUcasita.Infrastructure/TUcasita.Infrastructure.csproj" />
+</Solution>

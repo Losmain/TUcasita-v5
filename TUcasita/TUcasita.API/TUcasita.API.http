@@ -1,0 +1,210 @@
+@baseUrl = http://localhost:5280/api
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJ0ZXN0QGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6Imh1ZXNwZWQiLCJleHAiOjE3Nzk5NDQwNjcsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTAwMCIsImF1ZCI6Imh0dHA6Ly9sb2NhbGhvc3Q6MzAwMCJ9.ny6oXmK_bTZaI2XD_bu_U3s6ZW0kU2KE0aLtKCrj0kc
+@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJodWVzcGVkQGdtYWlsLmNvbSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6Imh1ZXNwZWQiLCJleHAiOjE3Nzk5NDQyMzQsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6NTAwMCIsImF1ZCI6Imh0dHA6Ly9sb2NhbGhvc3Q6MzAwMCJ9._9NixCzpZSdtsnuj9jTb71Qa4waflz-YzgIkyXZOVUo
+### Registrar usuario
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@gmail.com",
+  "password": "Test1234!",
+  "nombre": "Juan",
+  "apellido": "Perez",
+  "telefono": "123456789"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@gmail.com",
+  "password": "Test1234!"
+}
+
+### Ver perfil
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{token}}
+
+### Activar anfitrion
+POST {{baseUrl}}/auth/activar-anfitrion
+Authorization: Bearer {{token}}
+
+### Listar propiedades
+GET {{baseUrl}}/propiedades
+
+### Crear propiedad
+POST {{baseUrl}}/propiedades
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_Ciudad": 1,
+  "titulo": "Apartamento en el centro",
+  "descripcion": "Hermoso apartamento céntrico",
+  "direccion": "Calle Falsa 123",
+  "precio_Mensual": 600.00,
+  "capacidad_Huespedes": 2,
+  "comodidades": [1, 2, 3]
+}
+
+### Crear reserva
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_Propiedad": 1,
+  "fecha_Checkin": "2026-07-01",
+  "fecha_Checkout": "2026-07-15"
+}
+
+### Mis reservas
+GET {{baseUrl}}/reservas/mis-reservas
+Authorization: Bearer {{token}}
+
+### Reservas de mis propiedades
+GET {{baseUrl}}/reservas/mis-propiedades
+Authorization: Bearer {{token}}
+
+### Cambiar estado reserva
+PUT {{baseUrl}}/reservas/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_Estado": 2
+}
+
+### Crear reseña
+POST {{baseUrl}}/resenhas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_Reserva": 1,
+  "calificacion": 5,
+  "comentario": "Excelente propiedad"
+}
+
+### Ver reseñas propiedad
+GET {{baseUrl}}/resenhas/propiedad/1
+
+### Agregar foto
+POST {{baseUrl}}/fotos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_Propiedad": 1,
+  "url_Imagen": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688",
+  "es_Portada": true
+}
+
+
+
+
+### Registrar usuario 2
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "huesped@gmail.com",
+  "password": "Test1234!",
+  "nombre": "Maria",
+  "apellido": "Lopez",
+  "telefono": "987654321"
+}
+
+### Login usuario 2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "huesped@gmail.com",
+  "password": "Test1234!"
+}
+
+### Crear reserva (usuario 2)
+POST {{baseUrl}}/reservas
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "id_Propiedad": 1,
+  "fecha_Checkin": "2026-07-01",
+  "fecha_Checkout": "2026-07-15"
+}
+
+### Mis reservas (usuario 2)
+GET {{baseUrl}}/reservas/mis-reservas
+Authorization: Bearer {{token2}}
+
+### Reservas de mis propiedades (usuario 1 anfitrion)
+GET {{baseUrl}}/reservas/mis-propiedades
+Authorization: Bearer {{token}}
+
+### Confirmar reserva (usuario 1 anfitrion)
+PUT {{baseUrl}}/reservas/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_Estado": 2
+}
+
+
+### ─────────────────────────────────────────────
+### 🔐 ADMIN
+### ─────────────────────────────────────────────
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjMiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhZG1pbkB0dWNhc2l0YS5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJhZG1pbiIsImV4cCI6MTc4MDAzMTIwOCwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo1MDAwIiwiYXVkIjoiaHR0cDovL2xvY2FsaG9zdDozMDAwIn0.Iie5xmp5hLyTO7BgbqJiH3mZyy1ErZjr5yIQOk5YeXg
+### 1. Login admin (copia el token y ponlo en @tokenAdmin)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@tucasita.com",
+  "password": "Admin1234!"
+}
+
+
+
+### ─── 👥 USUARIOS ───
+### Ver perfil
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{tokenAdmin}}
+
+### 2. Ver todos los usuarios
+GET {{baseUrl}}/admin/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### 3. Modificar rol de Maria a Anfitrion
+PUT {{baseUrl}}/admin/usuarios/2/roles
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+["anfitrion"]
+
+### 4. Dar de baja a Maria
+DELETE {{baseUrl}}/admin/usuarios/2
+Authorization: Bearer {{tokenAdmin}}
+
+### ─── 🏠 PROPIEDADES ───
+
+### 5. Ver todas las propiedades
+GET {{baseUrl}}/admin/propiedades
+Authorization: Bearer {{tokenAdmin}}
+
+### 6. Forzar eliminación de propiedad
+DELETE {{baseUrl}}/admin/propiedades/1
+Authorization: Bearer {{tokenAdmin}}
+
+### ─── 📅 RESERVAS ───
+
+### 7. Ver todas las reservas
+GET {{baseUrl}}/admin/reservas
+Authorization: Bearer {{tokenAdmin}}
+
+### 8. Cancelar reserva por fuerza mayor
+PUT {{baseUrl}}/admin/reservas/1/cancelar-fuerza-mayor
+Authorization: Bearer {{tokenAdmin}}

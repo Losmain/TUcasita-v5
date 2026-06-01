@@ -1,0 +1,44 @@
+dotnet ef migrations add InitialCreate --project TUcasita.Infrastructure --startup-project TUcasita.API
+
+dotnet ef database update --project TUcasita.Infrastructure --startup-project TUcasita.API
+
+
+INSERT INTO "Paises" ("Id_Pais", "Nombre_Pais") VALUES 
+(1, 'Bolivia'),
+(2, 'Argentina'),
+(3, 'Colombia');
+
+INSERT INTO "Ciudades" ("Id_Ciudad", "Id_Pais", "Nombre_Ciudad") VALUES 
+(1, 1, 'La Paz'),
+(2, 1, 'Santa Cruz'),
+(3, 1, 'Cochabamba'),
+(4, 2, 'Buenos Aires'),
+(5, 3, 'Bogotá');
+
+INSERT INTO "Comodidades" ("Id_Comodidad", "Nombre_Comodidad") VALUES
+(1, 'WiFi'),
+(2, 'Aire acondicionado'),
+(3, 'Estacionamiento'),
+(4, 'Cocina equipada'),
+(5, 'Lavadora'),
+(6, 'TV cable');
+
+-- Sincronizar secuencias
+SELECT setval(pg_get_serial_sequence('"Roles"', 'Id_Rol'), 3);
+SELECT setval(pg_get_serial_sequence('"EstadosReserva"', 'Id_Estado'), 4);
+SELECT setval(pg_get_serial_sequence('"Paises"', 'Id_Pais'), 3);
+SELECT setval(pg_get_serial_sequence('"Ciudades"', 'Id_Ciudad'), 5);
+SELECT setval(pg_get_serial_sequence('"Comodidades"', 'Id_Comodidad'), 6);
+
+##correr##
+
+dotnet run --project TUcasita.API
+
+
+✅ Auth        - register, login, profile, activar-anfitrion
+✅ Propiedades - listar, ver, crear, editar, eliminar
+✅ Reservas    - crear, mis-reservas, mis-propiedades, 
+                 cambiar estado, cancelar
+✅ Reseñas     - crear, ver por propiedad
+✅ Fotos       - agregar, eliminar
+✅ Clean Architecture - Domain, Application, Infrastructure, API
