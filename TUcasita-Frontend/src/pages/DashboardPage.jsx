@@ -22,13 +22,13 @@ export default function DashboardPage() {
     comodidades: []
   })
   const [guardando, setGuardando] = useState(false)
-  const [cambiandoEstado, setCambiandoEstado] = useState(null) // ID de la propiedad cuyo estado está cambiando
+  const [cambiandoEstado, setCambiandoEstado] = useState(null)
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [fotosSeleccionadas, setFotosSeleccionadas] = useState([])
   const [subiendoFotos, setSubiendoFotos] = useState(false)
+  const [fotosActuales, setFotosActuales] = useState([])
 
-  // Verificar autenticación y rol de anfitrión
   useEffect(() => {
     if (!user) {
       navigate('/login')
@@ -41,7 +41,6 @@ export default function DashboardPage() {
     cargarDatos()
   }, [])
 
-  // Cargar todos los datos necesarios
   const cargarDatos = async () => {
     try {
       const [propRes, resRes, ciudadesRes, comodidadesRes] = await Promise.all([
@@ -51,7 +50,6 @@ export default function DashboardPage() {
         fetch('http://localhost:5280/api/comodidades').then(r => r.json())
       ])
 
-      // Filtrar solo las propiedades del anfitrión actual
       const misPropiedades = propRes.data.filter(
         p => p.propietario === `${user.nombre} ${user.apellido}`
       )
@@ -67,7 +65,6 @@ export default function DashboardPage() {
     }
   }
 
-  // Crear o editar una propiedad
   const handleSubmit = async (e) => {
     e.preventDefault()
     setGuardando(true)
@@ -84,71 +81,80 @@ export default function DashboardPage() {
       }
 
       let propiedadId = editando
+
+      // En handleSubmit, reemplazá el bloque de edición por esto:
       if (editando) {
         await api.put(`/propiedades/${editando}`, payload)
+
+        if (fotosSeleccionadas.length > 0) {
+          const eliminaciones = fotosActuales.map(async (foto) => {
+            const fotoId = foto.id_Foto ?? foto.id ?? foto.id_Imagen ?? foto.fotoId
+            if (!fotoId) return
+            try {
+              await api.delete(`/fotos/${fotoId}`)
+            } catch (err) {
+              console.error('Error eliminando foto', fotoId, err.response?.data)
+            }
+          })
+          await Promise.all(eliminaciones)
+
+          const formData = new FormData()
+          fotosSeleccionadas.forEach(foto => formData.append('archivos', foto))
+          await api.post(`/fotos/upload/${editando}`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+          })
+        }
       } else {
         const response = await api.post('/propiedades', payload)
-        propiedadId = response.data.id_Propiedad   // debe venir del backend
-      }
+        const propiedadId = response.data.id_Propiedad
 
-      // Subir fotos si hay
-      if (fotosSeleccionadas.length > 0) {
-        setSubiendoFotos(true)
-        const formData = new FormData()
-        fotosSeleccionadas.forEach(foto => {
-          formData.append('archivos', foto)
-        })
-        await api.post(`/fotos/upload/${propiedadId}`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        })
+        if (fotosSeleccionadas.length > 0) {
+          const formData = new FormData()
+          fotosSeleccionadas.forEach(foto => formData.append('archivos', foto))
+          await api.post(`/fotos/upload/${propiedadId}`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+          })
+        }
       }
 
       setShowForm(false)
       setEditando(null)
       resetForm()
       setFotosSeleccionadas([])
+      setFotosActuales([])
       cargarDatos()
     } catch (err) {
-      alert(err.response?.data?.message || 'Error al guardar la propiedad')
+
     } finally {
       setGuardando(false)
       setSubiendoFotos(false)
     }
   }
 
-  // Eliminar propiedad (soft delete → estado Inactivo)
   const eliminarPropiedad = async (id) => {
-    if (!confirm('¿Eliminar esta propiedad? Se marcará como inactiva.')) return
     try {
-      await api.delete(`/propiedades/${id}`)
+      await api.delete(`/propiedades/${id}/fisico`)
       setPropiedades(propiedades.filter(p => p.id_Propiedad !== id))
     } catch (err) {
-      alert(err.response?.data?.message || 'Error al eliminar')
+      console.error('Error al eliminar:', err)
     }
   }
 
-  // Cambiar el estado de una propiedad (Disponible ↔ Inactivo)
-  // Cambiar el estado de una propiedad (Disponible ↔ Inactivo) SIN CONFIRMACIÓN
   const toggleEstadoPropiedad = async (id, estadoActual) => {
     const nuevoEstado = estadoActual === 'Disponible' ? 'Inactivo' : 'Disponible'
-
     setCambiandoEstado(id)
     try {
       await api.put(`/propiedades/${id}/estado`, { nuevoEstado })
-      // Actualizar el estado localmente
       setPropiedades(prev =>
-        prev.map(p =>
-          p.id_Propiedad === id ? { ...p, estado: nuevoEstado } : p
-        )
+        prev.map(p => (p.id_Propiedad === id ? { ...p, estado: nuevoEstado } : p))
       )
     } catch (err) {
-      alert(err.response?.data?.message || 'Error al cambiar el estado')
+
     } finally {
       setCambiandoEstado(null)
     }
   }
 
-  // Cambiar estado de una reserva (para anfitrión)
   const cambiarEstadoReserva = async (id, estado) => {
     try {
       await api.put(`/reservas/${id}/estado`, { id_Estado: estado })
@@ -161,11 +167,10 @@ export default function DashboardPage() {
           : r
       ))
     } catch (err) {
-      alert(err.response?.data?.message || 'Error al cambiar el estado de la reserva')
+
     }
   }
 
-  // Reiniciar el formulario
   const resetForm = () => {
     setForm({
       id_Ciudad: '',
@@ -178,7 +183,6 @@ export default function DashboardPage() {
     })
   }
 
-  // Agregar o quitar una comodidad del formulario
   const toggleComodidad = (id) => {
     setForm(prev => ({
       ...prev,
@@ -188,14 +192,12 @@ export default function DashboardPage() {
     }))
   }
 
-  // Colores para el badge de estado de propiedad
   const colorEstadoPropiedad = (estado) => {
-    return estado === 'Disponible'
-      ? 'bg-green-100 text-green-700'
-      : 'bg-gray-100 text-gray-600'
+    if (estado === 'Disponible') return 'bg-green-100 text-green-700'
+    if (estado === 'Bloqueado') return 'bg-red-100 text-red-600'
+    return 'bg-gray-100 text-gray-600'
   }
 
-  // Colores para el badge de estado de reserva
   const colorEstadoReserva = (estado) => {
     switch (estado) {
       case 'Pendiente': return 'bg-yellow-100 text-yellow-700'
@@ -270,7 +272,6 @@ export default function DashboardPage() {
 
       {/* CONTENIDO PRINCIPAL */}
       <div className="ml-60 flex-1 p-8">
-        {/* TAB: MIS PROPIEDADES */}
         {tab === 'propiedades' && (
           <>
             <div className="flex items-center justify-between mb-6">
@@ -283,6 +284,8 @@ export default function DashboardPage() {
                   setShowForm(true)
                   setEditando(null)
                   resetForm()
+                  setFotosActuales([])
+                  setFotosSeleccionadas([])
                 }}
                 className="bg-teal-700 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-teal-800 flex items-center gap-2"
               >
@@ -290,16 +293,38 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            {/* FORMULARIO DE ALTA/EDICIÓN */}
             {showForm && (
               <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
                 <h2 className="text-lg font-semibold text-gray-800 mb-4">
                   {editando ? '✏️ Editar propiedad' : '➕ Nueva propiedad'}
                 </h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Mostrar fotos actuales si se está editando */}
+                  {editando && fotosActuales.length > 0 && (
+                    <div>
+                      <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
+                        Fotos actuales (serán reemplazadas si eliges nuevas)
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {fotosActuales.map((foto) => (
+                          <img
+                            key={foto.id_Foto || foto.id}   // ← importante: usa el ID real
+                            src={foto.url_Imagen}
+                            className="w-16 h-16 object-cover rounded border"
+                            alt="foto actual"
+                          />
+                        ))}
+                      </div>
+                      <p className="text-xs text-amber-600 mt-1">
+                        ⚠️ Si subes nuevas fotos, estas serán eliminadas y reemplazadas.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Campo para subir nuevas fotos */}
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">
-                      Fotos del alojamiento (máx 10)
+                      {editando ? 'Subir nuevas fotos (reemplazan las actuales)' : 'Fotos del alojamiento (máx 10)'}
                     </label>
                     <input
                       type="file"
@@ -319,6 +344,7 @@ export default function DashboardPage() {
                       </div>
                     )}
                   </div>
+
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Título del anuncio</label>
                     <input
@@ -329,6 +355,7 @@ export default function DashboardPage() {
                       required
                     />
                   </div>
+
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Descripción</label>
                     <textarea
@@ -338,6 +365,7 @@ export default function DashboardPage() {
                       required
                     />
                   </div>
+
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Dirección exacta</label>
                     <input
@@ -348,6 +376,7 @@ export default function DashboardPage() {
                       required
                     />
                   </div>
+
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Ciudad</label>
@@ -376,6 +405,7 @@ export default function DashboardPage() {
                       />
                     </div>
                   </div>
+
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Capacidad de huéspedes</label>
                     <input
@@ -386,6 +416,7 @@ export default function DashboardPage() {
                       required
                     />
                   </div>
+
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-2 block">Comodidades disponibles</label>
                     <div className="grid grid-cols-2 gap-2">
@@ -402,6 +433,7 @@ export default function DashboardPage() {
                       ))}
                     </div>
                   </div>
+
                   <div className="flex gap-3 justify-end pt-2">
                     <button
                       type="button"
@@ -409,6 +441,8 @@ export default function DashboardPage() {
                         setShowForm(false)
                         setEditando(null)
                         resetForm()
+                        setFotosActuales([])
+                        setFotosSeleccionadas([])
                       }}
                       className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50"
                     >
@@ -426,7 +460,6 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* LISTADO DE PROPIEDADES */}
             {loading ? (
               <div className="flex justify-center py-20">
                 <div className="w-10 h-10 border-4 border-teal-600 border-t-transparent rounded-full animate-spin" />
@@ -478,14 +511,16 @@ export default function DashboardPage() {
                               onClick={() => {
                                 setEditando(p.id_Propiedad)
                                 setForm({
-                                  id_Ciudad: p.id_Ciudad?.toString() || '',   
+                                  id_Ciudad: p.id_Ciudad?.toString() || '',
                                   titulo: p.titulo,
                                   descripcion: p.descripcion,
                                   direccion: p.direccion,
                                   precio_Mensual: p.precio_Mensual,
                                   capacidad_Huespedes: p.capacidad_Huespedes,
-                                  comodidades: [] // Nota: idealmente cargar las comodidades actuales, pero se deja así por simplicidad
+                                  comodidades: []
                                 })
+                                setFotosActuales(p.fotos || [])
+                                setFotosSeleccionadas([])
                                 setShowForm(true)
                               }}
                               className="p-2 text-gray-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg"
@@ -500,17 +535,21 @@ export default function DashboardPage() {
                             >
                               🗑️
                             </button>
-                            <button
-                              onClick={() => toggleEstadoPropiedad(p.id_Propiedad, p.estado)}
-                              disabled={cambiandoEstado === p.id_Propiedad}
-                              className={`p-2 rounded-lg ${p.estado === 'Disponible'
-                                ? 'text-gray-400 hover:text-amber-600 hover:bg-amber-50'
-                                : 'text-gray-400 hover:text-green-600 hover:bg-green-50'
-                                }`}
-                              title={p.estado === 'Disponible' ? 'Marcar como inactivo' : 'Activar propiedad'}
-                            >
-                              {cambiandoEstado === p.id_Propiedad ? '⏳' : p.estado === 'Disponible' ? '🔴' : '🟢'}
-                            </button>
+                            {p.estado !== 'Bloqueado' ? (
+                              <button
+                                onClick={() => toggleEstadoPropiedad(p.id_Propiedad, p.estado)}
+                                disabled={cambiandoEstado === p.id_Propiedad}
+                                className={`p-2 rounded-lg ${p.estado === 'Disponible'
+                                  ? 'text-gray-400 hover:text-amber-600 hover:bg-amber-50'
+                                  : 'text-gray-400 hover:text-green-600 hover:bg-green-50'
+                                  }`}
+                                title={p.estado === 'Disponible' ? 'Marcar como inactivo' : 'Activar propiedad'}
+                              >
+                                {cambiandoEstado === p.id_Propiedad ? '⏳' : p.estado === 'Disponible' ? '🔴' : '🟢'}
+                              </button>
+                            ) : (
+                              <span className="text-xs text-red-500 px-2">🔒</span>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -522,7 +561,6 @@ export default function DashboardPage() {
           </>
         )}
 
-        {/* TAB: RESERVAS RECIBIDAS */}
         {tab === 'reservas' && (
           <>
             <div className="mb-6">

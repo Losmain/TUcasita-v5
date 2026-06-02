@@ -6,4 +6,6 @@ namespace TUcasita.Application.DTOs.Foto
         public string Url_Imagen { get; set; } = string.Empty;
         public bool Es_Portada { get; set; } = false;
     }
+
+  
 }

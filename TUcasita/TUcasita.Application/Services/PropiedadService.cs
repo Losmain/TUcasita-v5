@@ -125,6 +125,24 @@ namespace TUcasita.Application.Services
             await _context.SaveChangesAsync();
             return true;
         }
+        public async Task<bool> DeleteFisico(int id, int userId)
+        {
+            var propiedad = await _context.Propiedades
+                .Include(p => p.Fotos)
+                .Include(p => p.PropiedadComodidades)
+                .Include(p => p.Reservas)  // ← agregar esto
+                .FirstOrDefaultAsync(p => p.Id_Propiedad == id);
+
+            if (propiedad == null || propiedad.Id_Propietario != userId)
+                return false;
+
+            _context.PropiedadComodidades.RemoveRange(propiedad.PropiedadComodidades);
+            _context.Fotos.RemoveRange(propiedad.Fotos);
+            _context.Reservas.RemoveRange(propiedad.Reservas);  // ← agregar esto
+            _context.Propiedades.Remove(propiedad);
+            await _context.SaveChangesAsync();
+            return true;
+        }
 
     }
 }

@@ -10,5 +10,6 @@ namespace TUcasita.Domain.Interfaces
         Task<Propiedad?> Update(int id, Propiedad propiedadActualizada, List<int> comodidades, int userId);
         Task<bool> Delete(int id, int userId);
         Task<bool> CambiarEstado(int id, string nuevoEstado, int userId); // Nuevo método
+        Task<bool> DeleteFisico(int id, int userId);
     }
 }

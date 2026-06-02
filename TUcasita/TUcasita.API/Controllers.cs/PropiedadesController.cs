@@ -41,8 +41,9 @@ namespace TUcasita.API.Controllers
                     .Select(c => c!)   // convertimos string? a string
                     .ToList() ?? new List<string>(),
                 Fotos = p.Fotos?
-                    .Select(f => new FotoResponseDto { Url_Imagen = f.Url_Imagen, Es_Portada = f.Es_Portada })
+                    .Select(f => new FotoResponseDto { Id_Foto = f.Id_Foto, Url_Imagen = f.Url_Imagen, Es_Portada = f.Es_Portada })
                     .ToList() ?? new List<FotoResponseDto>(),
+
                 Estado = p.Estado.ToString()   // ← Agregado
             }));
         }
@@ -71,7 +72,7 @@ namespace TUcasita.API.Controllers
                     .Select(c => c!)
                     .ToList() ?? new List<string>(),
                 Fotos = p.Fotos?
-                    .Select(f => new FotoResponseDto { Url_Imagen = f.Url_Imagen, Es_Portada = f.Es_Portada })
+                    .Select(f => new FotoResponseDto { Id_Foto = f.Id_Foto, Url_Imagen = f.Url_Imagen, Es_Portada = f.Es_Portada })
                     .ToList() ?? new List<FotoResponseDto>(),
                 Estado = p.Estado.ToString()
             });
@@ -152,6 +153,18 @@ namespace TUcasita.API.Controllers
         public class CambiarEstadoDto
         {
             public string nuevoEstado { get; set; } = string.Empty;
+        }
+
+        [HttpDelete("{id}/fisico")]
+        [Authorize]
+        public async Task<IActionResult> DeleteFisico(int id)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var result = await _propiedadService.DeleteFisico(id, userId);
+
+            if (!result) return NotFound(new { message = "Propiedad no encontrada o sin permiso" });
+
+            return Ok(new { message = "Propiedad eliminada permanentemente" });
         }
 
 

@@ -97,8 +97,9 @@ namespace TUcasita.API.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            Console.WriteLine($"Delete foto {id} por usuario {userId}");
             var result = await _fotoService.Delete(id, userId);
-
+            Console.WriteLine($"Resultado: {result}");
             if (!result) return NotFound(new { message = "Foto no encontrada o sin permiso" });
 
             return Ok(new { message = "Foto eliminada correctamente" });
